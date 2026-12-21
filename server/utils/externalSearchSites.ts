@@ -21,7 +21,10 @@ export const parseExternalSearchSites = (
       };
     })
     // Only http(s) links, so the variable cannot inject a javascript: href
-    .filter(({ name, url }) => name && /^https?:\/\//i.test(url));
+    .filter(
+      ({ name, url }) =>
+        name && !name.includes('/') && /^https?:\/\//i.test(url)
+    );
 
 export const getExternalSearchSites = () =>
   parseExternalSearchSites(process.env.EXTERNAL_SEARCH_SITES || undefined);

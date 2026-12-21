@@ -25,7 +25,7 @@ describe('parseExternalSearchSites', () => {
   it('drops entries without a name or with a non-http url', () => {
     assert.deepEqual(
       parseExternalSearchSites(
-        'X=javascript:alert(1);=https://a.cc;Bad;C=https://c.cc/{query}'
+        'X=javascript:alert(1);=https://a.cc;Bad;https://d.cc/{query};C=https://c.cc/{query}'
       ),
       [{ name: 'C', url: 'https://c.cc/{query}' }]
     );
