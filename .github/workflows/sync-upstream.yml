@@ -1,0 +1,38 @@
+name: Sync upstream seerr
+
+# Each Monday: brings main up to date with seerr-team/seerr, then opens a
+# main -> custom-main PR if custom-main is behind. Merge it with
+# "Create a merge commit" (not squash) so the next sync stays conflict-free.
+# SYNC_TOKEN: fine-grained token on this repo with Contents, Pull requests and
+# Workflows read/write (GITHUB_TOKEN cannot push upstream's workflow changes).
+
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  sync:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Sync main and open the PR
+        env:
+          GH_TOKEN: ${{ secrets.SYNC_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh api -X POST "repos/$REPO/merge-upstream" -f branch=main
+          ahead=$(gh api "repos/$REPO/compare/custom-main...main" --jq .ahead_by)
+          if [ "$ahead" = 0 ]; then
+            echo "custom-main already contains main"
+            exit 0
+          fi
+          if [ -n "$(gh pr list -R "$REPO" --base custom-main --head main --json number --jq '.[].number')" ]; then
+            echo "Sync PR already open"
+            exit 0
+          fi
+          version=$(gh api "repos/$REPO/contents/package.json?ref=main" --jq .content | base64 -d | jq -r .version)
+          gh pr create -R "$REPO" --base custom-main --head main \
+            --title "chore: mise à jour seerr v$version" \
+            --body "Mise à jour automatique depuis seerr-team/seerr ($ahead commits). Merger avec **Create a merge commit**. En cas de conflit, le confier à Claude."
