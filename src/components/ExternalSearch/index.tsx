@@ -1,5 +1,6 @@
 import Button from '@app/components/Common/Button';
 import Dropdown from '@app/components/Common/Dropdown';
+import useSettings from '@app/hooks/useSettings';
 import defineMessages from '@app/utils/defineMessages';
 import { ChevronDownIcon } from '@heroicons/react/24/solid';
 import { useState } from 'react';
@@ -8,17 +9,6 @@ import { useIntl } from 'react-intl';
 const messages = defineMessages('components.ExternalSearch', {
   search: 'Search',
 });
-
-const EXTERNAL_SEARCH_SITES = [
-  {
-    name: 'Loadix',
-    buildUrl: (query: string) => `https://loadix.fun/search?q=${query}`,
-  },
-  {
-    name: 'Movix',
-    buildUrl: (query: string) => `https://movix.cash/search?q=${query}`,
-  },
-] as const;
 
 interface ExternalSearchProps {
   title: string;
@@ -29,6 +19,12 @@ const ExternalSearch = ({ title, fullWidth = false }: ExternalSearchProps) => {
   const intl = useIntl();
   const [open, setOpen] = useState(false);
   const query = encodeURIComponent(title.toLowerCase());
+  // Sites come from the EXTERNAL_SEARCH_SITES variable (server side)
+  const sites = (useSettings().currentSettings.externalSearchSites ?? []).map(
+    (site) => ({ ...site, url: site.url.replaceAll('{query}', query) })
+  );
+
+  if (sites.length === 0) return null;
 
   if (fullWidth) {
     return (
@@ -43,11 +39,11 @@ const ExternalSearch = ({ title, fullWidth = false }: ExternalSearchProps) => {
           <span>{intl.formatMessage(messages.search)}</span>
         </Button>
         {open &&
-          EXTERNAL_SEARCH_SITES.map((site) => (
+          sites.map((site) => (
             <Button
               key={site.name}
               as="a"
-              href={site.buildUrl(query)}
+              href={site.url}
               target="_blank"
               rel="noopener noreferrer"
               className="w-full"
@@ -62,10 +58,10 @@ const ExternalSearch = ({ title, fullWidth = false }: ExternalSearchProps) => {
 
   return (
     <Dropdown text={intl.formatMessage(messages.search)} className="ml-2">
-      {EXTERNAL_SEARCH_SITES.map((site) => (
+      {sites.map((site) => (
         <Dropdown.Item
           key={site.name}
-          href={site.buildUrl(query)}
+          href={site.url}
           target="_blank"
           rel="noopener noreferrer"
         >

@@ -1,3 +1,4 @@
+import type { ExternalSearchSite } from '@server/utils/externalSearchSites';
 import type { DnsEntries, DnsStats } from 'dns-caching';
 import type { PaginatedResponse } from './common';
 
@@ -51,6 +52,8 @@ export interface PublicSettingsResponse {
   youtubeUrl: string;
   versionCheck: boolean;
   plexClientIdentifier: string;
+  // Optional so upstream's default settings objects need no change
+  externalSearchSites?: ExternalSearchSite[];
 }
 
 export interface CacheItem {

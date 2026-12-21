@@ -2,6 +2,8 @@ import { MediaServerType } from '@server/constants/server';
 import { Permission } from '@server/lib/permissions';
 import { runMigrations } from '@server/lib/settings/migrator';
 import type { AvailableLocale } from '@server/types/languages';
+import type { ExternalSearchSite } from '@server/utils/externalSearchSites';
+import { getExternalSearchSites } from '@server/utils/externalSearchSites';
 import { randomBytes, randomUUID } from 'crypto';
 import fs from 'fs/promises';
 import { mergeWith } from 'lodash';
@@ -219,6 +221,7 @@ interface FullPublicSettings extends PublicSettings {
   youtubeUrl: string;
   versionCheck: boolean;
   plexClientIdentifier: string;
+  externalSearchSites: ExternalSearchSite[];
 }
 
 export interface NotificationAgentConfig {
@@ -745,6 +748,7 @@ class Settings {
       youtubeUrl: this.data.main.youtubeUrl,
       versionCheck: this.data.main.versionCheck,
       plexClientIdentifier: this.data.clientId,
+      externalSearchSites: getExternalSearchSites(),
     };
   }
 
