@@ -50,7 +50,7 @@ jobs:
       - name: Run Trivy image scan
         uses: aquasecurity/trivy-action@v0.36.0
         with:
-          image-ref: ghcr.io/${{ github.repository }}:latest
+          image-ref: ghcr.io/${{ github.repository }}:custom-main
           format: sarif
           output: trivy.sarif
           ignore-unfixed: true
